@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <!--
+        Footer Calculator text configuration
+        Text configuration for English and German storefront links.
+        Update the English fields for the /en/ storefront.
+        Update the German fields for the /de/ storefront.
+        The Twig template automatically picks the correct value based on the URL/language.
+    -->
+
+    <card>
+        <title>01 - General Button and Drawer Text</title>
+
+        <input-field type="text">
+            <name>calculatorLauncherLabelEn</name>
+            <label>EN - Floating button text</label>
+            <placeholder>Example: Calculator</placeholder>
+            <helpText>This text appears on the floating calculator button on the English storefront.</helpText>
+            <defaultValue>Calculator</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorLauncherLabelDe</name>
+            <label>DE - Floating button text</label>
+            <placeholder>Example: Rechner</placeholder>
+            <helpText>This text appears on the floating calculator button on the German storefront.</helpText>
+            <defaultValue>Rechner</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolsLabelEn</name>
+            <label>EN - Small drawer label</label>
+            <placeholder>Example: Tools</placeholder>
+            <helpText>Small label shown above the main calculator drawer title.</helpText>
+            <defaultValue>Tools</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolsLabelDe</name>
+            <label>DE - Small drawer label</label>
+            <placeholder>Example: Werkzeuge</placeholder>
+            <helpText>Small label shown above the main calculator drawer title.</helpText>
+            <defaultValue>Werkzeuge</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorTitleEn</name>
+            <label>EN - Drawer title</label>
+            <placeholder>Example: Laser Calculator</placeholder>
+            <helpText>Main heading inside the calculator drawer.</helpText>
+            <defaultValue>Laser Calculator</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorTitleDe</name>
+            <label>DE - Drawer title</label>
+            <placeholder>Example: Laser-Rechner</placeholder>
+            <helpText>Main heading inside the calculator drawer.</helpText>
+            <defaultValue>Laser-Rechner</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>02 - Accessibility Labels</title>
+
+        <input-field type="text">
+            <name>calculatorLauncherAriaLabelEn</name>
+            <label>EN - Floating button screen-reader label</label>
+            <placeholder>Example: Open laser calculator</placeholder>
+            <helpText>Accessibility text for the floating calculator button. This is not usually visible on the page.</helpText>
+            <defaultValue>Open laser calculator</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorLauncherAriaLabelDe</name>
+            <label>DE - Floating button screen-reader label</label>
+            <placeholder>Example: Laser-Rechner öffnen</placeholder>
+            <helpText>Accessibility text for the floating calculator button. This is not usually visible on the page.</helpText>
+            <defaultValue>Laser-Rechner öffnen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorBackdropAriaLabelEn</name>
+            <label>EN - Background close area screen-reader label</label>
+            <placeholder>Example: Close calculator area</placeholder>
+            <helpText>Accessibility text for the dark background/backdrop close button.</helpText>
+            <defaultValue>Close calculator area</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorBackdropAriaLabelDe</name>
+            <label>DE - Background close area screen-reader label</label>
+            <placeholder>Example: Rechnerbereich schließen</placeholder>
+            <helpText>Accessibility text for the dark background/backdrop close button.</helpText>
+            <defaultValue>Rechnerbereich schließen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorCloseAriaLabelEn</name>
+            <label>EN - Close button screen-reader label</label>
+            <placeholder>Example: Close calculator</placeholder>
+            <helpText>Accessibility text for the X close button inside the drawer.</helpText>
+            <defaultValue>Close calculator</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorCloseAriaLabelDe</name>
+            <label>DE - Close button screen-reader label</label>
+            <placeholder>Example: Rechner schließen</placeholder>
+            <helpText>Accessibility text for the X close button inside the drawer.</helpText>
+            <defaultValue>Rechner schließen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolsNavAriaLabelEn</name>
+            <label>EN - Calculator menu screen-reader label</label>
+            <placeholder>Example: Calculator selection</placeholder>
+            <helpText>Accessibility label for the left calculator tool menu.</helpText>
+            <defaultValue>Calculator selection</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolsNavAriaLabelDe</name>
+            <label>DE - Calculator menu screen-reader label</label>
+            <placeholder>Example: Rechnerauswahl</placeholder>
+            <helpText>Accessibility label for the left calculator tool menu.</helpText>
+            <defaultValue>Rechnerauswahl</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>03 - Calculator Menu Items</title>
+
+        <input-field type="text">
+            <name>calculatorToolOneTitleEn</name>
+            <label>EN - Menu item 1 title</label>
+            <placeholder>Example: Calculate line length</placeholder>
+            <helpText>Title of the first calculator option in the left menu.</helpText>
+            <defaultValue>Calculate line length</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolOneTitleDe</name>
+            <label>DE - Menu item 1 title</label>
+            <placeholder>Example: Linienlänge berechnen</placeholder>
+            <helpText>Title of the first calculator option in the left menu.</helpText>
+            <defaultValue>Linienlänge berechnen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolOneMetaEn</name>
+            <label>EN - Menu item 1 subtitle</label>
+            <placeholder>Example: Distance + angle</placeholder>
+            <helpText>Short subtitle shown below menu item 1.</helpText>
+            <defaultValue>Distance + angle</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolOneMetaDe</name>
+            <label>DE - Menu item 1 subtitle</label>
+            <placeholder>Example: Abstand + Winkel</placeholder>
+            <helpText>Short subtitle shown below menu item 1.</helpText>
+            <defaultValue>Abstand + Winkel</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolTwoTitleEn</name>
+            <label>EN - Menu item 2 title</label>
+            <placeholder>Example: Calculate line angle</placeholder>
+            <helpText>Title of the second calculator option in the left menu.</helpText>
+            <defaultValue>Calculate line angle</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolTwoTitleDe</name>
+            <label>DE - Menu item 2 title</label>
+            <placeholder>Example: Linienwinkel berechnen</placeholder>
+            <helpText>Title of the second calculator option in the left menu.</helpText>
+            <defaultValue>Linienwinkel berechnen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolTwoMetaEn</name>
+            <label>EN - Menu item 2 subtitle</label>
+            <placeholder>Example: Height + line start + line length</placeholder>
+            <helpText>Short subtitle shown below menu item 2.</helpText>
+            <defaultValue>Height + line start + line length</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>calculatorToolTwoMetaDe</name>
+            <label>DE - Menu item 2 subtitle</label>
+            <placeholder>Example: Höhe + Linienstart + Linienlänge</placeholder>
+            <helpText>Short subtitle shown below menu item 2.</helpText>
+            <defaultValue>Höhe + Linienstart + Linienlänge</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>04 - Tool 1: Line Length Calculator Text</title>
+
+        <input-field type="text">
+            <name>selectedCalculatorLabelEn</name>
+            <label>EN - Tool 1 small label</label>
+            <placeholder>Example: Selected Calculator</placeholder>
+            <helpText>Small label above the Tool 1 heading.</helpText>
+            <defaultValue>Selected Calculator</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>selectedCalculatorLabelDe</name>
+            <label>DE - Tool 1 small label</label>
+            <placeholder>Example: Ausgewählter Rechner</placeholder>
+            <helpText>Small label above the Tool 1 heading.</helpText>
+            <defaultValue>Ausgewählter Rechner</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>selectedCalculatorTitleEn</name>
+            <label>EN - Tool 1 heading</label>
+            <placeholder>Example: Calculate line length</placeholder>
+            <helpText>Main heading shown in the first calculator panel.</helpText>
+            <defaultValue>Calculate line length</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>selectedCalculatorTitleDe</name>
+            <label>DE - Tool 1 heading</label>
+            <placeholder>Example: Linienlänge berechnen</placeholder>
+            <helpText>Main heading shown in the first calculator panel.</helpText>
+            <defaultValue>Linienlänge berechnen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>selectedCalculatorDescriptionEn</name>
+            <label>EN - Tool 1 description</label>
+            <placeholder>Example: Quickly estimate line length from distance and opening angle.</placeholder>
+            <helpText>Description shown below the Tool 1 heading.</helpText>
+            <defaultValue>Quickly estimate line length from distance and opening angle.</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>selectedCalculatorDescriptionDe</name>
+            <label>DE - Tool 1 description</label>
+            <placeholder>Example: Linienlänge aus Abstand und Öffnungswinkel schnell abschätzen.</placeholder>
+            <helpText>Description shown below the Tool 1 heading.</helpText>
+            <defaultValue>Linienlänge aus Abstand und Öffnungswinkel schnell abschätzen.</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>distanceLabelEn</name>
+            <label>EN - Tool 1 distance field label</label>
+            <placeholder>Example: Distance</placeholder>
+            <helpText>Label beside the distance slider in Tool 1.</helpText>
+            <defaultValue>Distance</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>distanceLabelDe</name>
+            <label>DE - Tool 1 distance field label</label>
+            <placeholder>Example: Abstand</placeholder>
+            <helpText>Label beside the distance slider in Tool 1.</helpText>
+            <defaultValue>Abstand</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>angleLabelEn</name>
+            <label>EN - Tool 1 angle field label</label>
+            <placeholder>Example: Angle</placeholder>
+            <helpText>Label beside the angle dropdown in Tool 1.</helpText>
+            <defaultValue>Angle</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>angleLabelDe</name>
+            <label>DE - Tool 1 angle field label</label>
+            <placeholder>Example: Winkel</placeholder>
+            <helpText>Label beside the angle dropdown in Tool 1.</helpText>
+            <defaultValue>Winkel</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineLengthLabelEn</name>
+            <label>EN - Tool 1 result label</label>
+            <placeholder>Example: Line length</placeholder>
+            <helpText>Label beside the calculated output in Tool 1.</helpText>
+            <defaultValue>Line length</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineLengthLabelDe</name>
+            <label>DE - Tool 1 result label</label>
+            <placeholder>Example: Linienlänge</placeholder>
+            <helpText>Label beside the calculated output in Tool 1.</helpText>
+            <defaultValue>Linienlänge</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>previewNoteEn</name>
+            <label>EN - Tool 1 note text</label>
+            <placeholder>Example: Global entry point for technical tools...</placeholder>
+            <helpText>Informational note shown at the bottom of Tool 1.</helpText>
+            <defaultValue>Global entry point for technical tools. The actual calculator logic can be loaded into this panel or into a detailed view in the next step.</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>previewNoteDe</name>
+            <label>DE - Tool 1 note text</label>
+            <placeholder>Example: Globaler Einstieg für technische Hilfstools...</placeholder>
+            <helpText>Informational note shown at the bottom of Tool 1.</helpText>
+            <defaultValue>Globaler Einstieg für technische Hilfstools. Die eigentliche Rechnerlogik können wir im nächsten Schritt direkt in dieses Panel oder in eine Detailansicht laden.</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>05 - Tool 2: Wall Mounted Laser Angle Calculator Text</title>
+
+        <input-field type="text">
+            <name>wallMountedLaserAngleTitleEn</name>
+            <label>EN - Tool 2 heading</label>
+            <placeholder>Example: Calculate the line angle of a wall-mounted line laser</placeholder>
+            <helpText>Main heading shown in the second calculator panel.</helpText>
+            <defaultValue>Calculate the line angle of a wall-mounted line laser</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>wallMountedLaserAngleTitleDe</name>
+            <label>DE - Tool 2 heading</label>
+            <placeholder>Example: Linienwinkel eines wandmontierten Linienlasers berechnen</placeholder>
+            <helpText>Main heading shown in the second calculator panel.</helpText>
+            <defaultValue>Linienwinkel eines wandmontierten Linienlasers berechnen</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>heightLabelEn</name>
+            <label>EN - Tool 2 height field label</label>
+            <placeholder>Example: Height</placeholder>
+            <helpText>Label beside the height slider in Tool 2.</helpText>
+            <defaultValue>Height</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>heightLabelDe</name>
+            <label>DE - Tool 2 height field label</label>
+            <placeholder>Example: Höhe</placeholder>
+            <helpText>Label beside the height slider in Tool 2.</helpText>
+            <defaultValue>Höhe</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineStartLabelEn</name>
+            <label>EN - Tool 2 line start field label</label>
+            <placeholder>Example: Line start</placeholder>
+            <helpText>Label beside the line start slider in Tool 2.</helpText>
+            <defaultValue>Line start</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineStartLabelDe</name>
+            <label>DE - Tool 2 line start field label</label>
+            <placeholder>Example: Linienstart</placeholder>
+            <helpText>Label beside the line start slider in Tool 2.</helpText>
+            <defaultValue>Linienstart</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineEndLabelEn</name>
+            <label>EN - Tool 2 line length/end field label</label>
+            <placeholder>Example: Line length</placeholder>
+            <helpText>Label beside the third slider in Tool 2. It represents the line length/end value used for the angle calculation.</helpText>
+            <defaultValue>Line length</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineEndLabelDe</name>
+            <label>DE - Tool 2 line length/end field label</label>
+            <placeholder>Example: Linienlänge</placeholder>
+            <helpText>Label beside the third slider in Tool 2. It represents the line length/end value used for the angle calculation.</helpText>
+            <defaultValue>Linienlänge</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineAngleLabelEn</name>
+            <label>EN - Tool 2 result label</label>
+            <placeholder>Example: Line angle</placeholder>
+            <helpText>Label beside the calculated line angle output in Tool 2.</helpText>
+            <defaultValue>Line angle</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>lineAngleLabelDe</name>
+            <label>DE - Tool 2 result label</label>
+            <placeholder>Example: Linienwinkel</placeholder>
+            <helpText>Label beside the calculated line angle output in Tool 2.</helpText>
+            <defaultValue>Linienwinkel</defaultValue>
+        </input-field>
+    </card>
+
+</config>

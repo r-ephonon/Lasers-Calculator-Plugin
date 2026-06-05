@@ -1,0 +1,2431 @@
+{#
+    Footer Calculator dynamic text setup
+    /en/ URL -> English config fields are used.
+    /de/ URL -> German config fields are used.
+    Root URL -> falls back to the current Shopware request locale.
+
+    Text is rendered by Twig/server-side config.
+    JavaScript below is only used for drawer interactions and calculator values.
+#}
+{% set requestLocale = app.request.locale|default('de-DE') %}
+{% set requestPath = app.request.pathInfo|default('') %}
+{% set isEnglish = requestPath starts with '/en' or (requestPath starts with '/de' ? false : requestLocale starts with 'en') %}
+
+{% set calculatorLauncherLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorLauncherLabelEn') ?: 'Calculator')
+    : (config('FooterCalculator.config.calculatorLauncherLabelDe') ?: 'Rechner')
+%}
+{% set calculatorLauncherAriaLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorLauncherAriaLabelEn') ?: 'Open laser calculator')
+    : (config('FooterCalculator.config.calculatorLauncherAriaLabelDe') ?: 'Laser-Rechner öffnen')
+%}
+{% set calculatorBackdropAriaLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorBackdropAriaLabelEn') ?: 'Close calculator area')
+    : (config('FooterCalculator.config.calculatorBackdropAriaLabelDe') ?: 'Rechnerbereich schließen')
+%}
+{% set calculatorCloseAriaLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorCloseAriaLabelEn') ?: 'Close calculator')
+    : (config('FooterCalculator.config.calculatorCloseAriaLabelDe') ?: 'Rechner schließen')
+%}
+{% set calculatorToolsNavAriaLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolsNavAriaLabelEn') ?: 'Calculator selection')
+    : (config('FooterCalculator.config.calculatorToolsNavAriaLabelDe') ?: 'Rechnerauswahl')
+%}
+{% set calculatorToolsLabel = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolsLabelEn') ?: config('FooterCalculator.config.calculatorToolsLabel') ?: 'Tools')
+    : (config('FooterCalculator.config.calculatorToolsLabelDe') ?: config('FooterCalculator.config.calculatorToolsLabel') ?: 'Werkzeuge')
+%}
+{% set calculatorTitle = isEnglish
+    ? (config('FooterCalculator.config.calculatorTitleEn') ?: config('FooterCalculator.config.calculatorTitle') ?: 'Laser Calculator')
+    : (config('FooterCalculator.config.calculatorTitleDe') ?: config('FooterCalculator.config.calculatorTitle') ?: 'Laser-Rechner')
+%}
+{% set calculatorToolOneTitle = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolOneTitleEn') ?: 'Calculate line length')
+    : (config('FooterCalculator.config.calculatorToolOneTitleDe') ?: 'Linienlänge berechnen')
+%}
+{% set calculatorToolOneMeta = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolOneMetaEn') ?: 'Distance + angle')
+    : (config('FooterCalculator.config.calculatorToolOneMetaDe') ?: 'Abstand + Winkel')
+%}
+{% set calculatorToolTwoTitle = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolTwoTitleEn') ?: 'Calculate line angle')
+    : (config('FooterCalculator.config.calculatorToolTwoTitleDe') ?: 'Linienwinkel berechnen')
+%}
+{% set calculatorToolTwoMeta = isEnglish
+    ? (config('FooterCalculator.config.calculatorToolTwoMetaEn') ?: 'Height + line start + line length')
+    : (config('FooterCalculator.config.calculatorToolTwoMetaDe') ?: 'Höhe + Linienstart + Linienlänge')
+%}
+{% set selectedCalculatorLabel = isEnglish
+    ? (config('FooterCalculator.config.selectedCalculatorLabelEn') ?: config('FooterCalculator.config.selectedCalculatorLabel') ?: 'Selected Calculator')
+    : (config('FooterCalculator.config.selectedCalculatorLabelDe') ?: config('FooterCalculator.config.selectedCalculatorLabel') ?: 'Ausgewählter Rechner')
+%}
+{% set selectedCalculatorTitle = isEnglish
+    ? (config('FooterCalculator.config.selectedCalculatorTitleEn') ?: config('FooterCalculator.config.selectedCalculatorTitle') ?: 'Calculate line length')
+    : (config('FooterCalculator.config.selectedCalculatorTitleDe') ?: config('FooterCalculator.config.selectedCalculatorTitle') ?: 'Linienlänge berechnen')
+%}
+{% set selectedCalculatorDescription = isEnglish
+    ? (config('FooterCalculator.config.selectedCalculatorDescriptionEn') ?: config('FooterCalculator.config.selectedCalculatorDescription') ?: 'Quickly estimate line length from distance and opening angle.')
+    : (config('FooterCalculator.config.selectedCalculatorDescriptionDe') ?: config('FooterCalculator.config.selectedCalculatorDescription') ?: 'Linienlänge aus Abstand und Öffnungswinkel schnell abschätzen.')
+%}
+{% set distanceLabel = isEnglish
+    ? (config('FooterCalculator.config.distanceLabelEn') ?: config('FooterCalculator.config.distanceLabel') ?: 'Distance')
+    : (config('FooterCalculator.config.distanceLabelDe') ?: config('FooterCalculator.config.distanceLabel') ?: 'Abstand')
+%}
+{% set angleLabel = isEnglish
+    ? (config('FooterCalculator.config.angleLabelEn') ?: config('FooterCalculator.config.angleLabel') ?: 'Angle')
+    : (config('FooterCalculator.config.angleLabelDe') ?: config('FooterCalculator.config.angleLabel') ?: 'Winkel')
+%}
+{% set lineLengthLabel = isEnglish
+    ? (config('FooterCalculator.config.lineLengthLabelEn') ?: config('FooterCalculator.config.lineLengthLabel') ?: 'Line Length')
+    : (config('FooterCalculator.config.lineLengthLabelDe') ?: config('FooterCalculator.config.lineLengthLabel') ?: 'Linienlänge')
+%}
+{% set previewNote = isEnglish
+    ? (config('FooterCalculator.config.previewNoteEn') ?: 'Global entry point for technical tools. The actual calculator logic can be loaded into this panel or into a detailed view in the next step.')
+    : (config('FooterCalculator.config.previewNoteDe') ?: 'Globaler Einstieg für technische Hilfstools. Die eigentliche Rechnerlogik können wir im nächsten Schritt direkt in dieses Panel oder in eine Detailansicht laden.')
+%}
+{% set wallMountedLaserAngleTitle = isEnglish
+    ? (config('FooterCalculator.config.wallMountedLaserAngleTitleEn') ?: config('FooterCalculator.config.wallMountedLaserAngleTitle') ?: 'Calculate the line angle of a wall-mounted line laser')
+    : (config('FooterCalculator.config.wallMountedLaserAngleTitleDe') ?: config('FooterCalculator.config.wallMountedLaserAngleTitle') ?: 'Linienwinkel eines wandmontierten Linienlasers berechnen')
+%}
+{% set heightLabel = isEnglish
+    ? (config('FooterCalculator.config.heightLabelEn') ?: 'Height')
+    : (config('FooterCalculator.config.heightLabelDe') ?: 'Höhe')
+%}
+{% set lineStartLabel = isEnglish
+    ? (config('FooterCalculator.config.lineStartLabelEn') ?: 'Line start')
+    : (config('FooterCalculator.config.lineStartLabelDe') ?: 'Linienstart')
+%}
+{% set lineEndLabel = isEnglish
+    ? (config('FooterCalculator.config.lineEndLabelEn') ?: 'Line length')
+    : (config('FooterCalculator.config.lineEndLabelDe') ?: 'Linienlänge')
+%}
+{% set lineAngleLabel = isEnglish
+    ? (config('FooterCalculator.config.lineAngleLabelEn') ?: 'Line angle')
+    : (config('FooterCalculator.config.lineAngleLabelDe') ?: 'Linienwinkel')
+%}
+
+<div class="page-wrapper">
+    <div class="calculator-floating calculator-floating--bottom-right">
+        <button class="calc-launcher" type="button" aria-controls="global-calc-drawer" aria-expanded="false"
+            aria-label="{{ calculatorLauncherAriaLabel|e('html_attr') }}" data-calc-launcher>
+            <span class="calc-launcher__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="5" y="3.5" width="14" height="17" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <rect x="8" y="6.7" width="8" height="2.8" rx="0.6" fill="currentColor" />
+                    <circle cx="9.2" cy="13" r="0.9" fill="currentColor" />
+                    <circle cx="12.1" cy="13" r="0.9" fill="currentColor" />
+                    <circle cx="15" cy="13" r="0.9" fill="currentColor" />
+                    <circle cx="9.2" cy="16.5" r="0.9" fill="currentColor" />
+                    <circle cx="12.1" cy="16.5" r="0.9" fill="currentColor" />
+                    <circle cx="15" cy="16.5" r="0.9" fill="currentColor" />
+                </svg>
+            </span>
+            <span class="calc-launcher__label">{{ calculatorLauncherLabel|sw_sanitize }}</span>
+        </button>
+    </div>
+
+    <div class="calc-utility" data-calc-shell data-open="false" hidden>
+        <button class="calc-utility-backdrop" type="button" aria-label="{{ calculatorBackdropAriaLabel|e('html_attr') }}" tabindex="-1" data-calc-backdrop></button>
+
+        <aside class="calc-drawer" id="global-calc-drawer" role="dialog" aria-modal="true" aria-hidden="true"
+            aria-labelledby="global-calc-drawer-title" data-calc-drawer data-variant="v3" tabindex="-1">
+            <div class="calc-drawer__header">
+                <div>
+                    <p class="calc-drawer__eyebrow">{{ calculatorToolsLabel|sw_sanitize }}</p>
+                    <h2 id="global-calc-drawer-title">{{ calculatorTitle|sw_sanitize }}</h2>
+                </div>
+
+                <button class="calc-drawer__close" type="button" aria-label="{{ calculatorCloseAriaLabel|e('html_attr') }}" data-calc-close>
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="calc-drawer__body">
+                <div class="calc-drawer__layout">
+                    <nav class="calc-drawer__tools" aria-label="{{ calculatorToolsNavAriaLabel|e('html_attr') }}">
+                        <button class="calc-drawer__tool is-active" type="button" data-calc-tool-button data-calc-button="button1" aria-pressed="true">
+                            <span class="calc-drawer__tool-title">{{ calculatorToolOneTitle|sw_sanitize }}</span>
+                            <span class="calc-drawer__tool-meta">{{ calculatorToolOneMeta|sw_sanitize }}</span>
+                        </button>
+
+                        <button class="calc-drawer__tool" type="button" data-calc-tool-button data-calc-button="button2" aria-pressed="false">
+                            <span class="calc-drawer__tool-title">{{ calculatorToolTwoTitle|sw_sanitize }}</span>
+                            <span class="calc-drawer__tool-meta">{{ calculatorToolTwoMeta|sw_sanitize }}</span>
+                        </button>
+                    </nav>
+
+                    <section id="section1" class="calc-drawer__preview" aria-live="polite">
+                        <p class="calc-drawer__preview-kicker">{{ selectedCalculatorLabel|sw_sanitize }}</p>
+                        <h3 id="Linienl">{{ selectedCalculatorTitle|sw_sanitize }}</h3>
+                        <p>{{ selectedCalculatorDescription|sw_sanitize }}</p>
+
+                        <div class="calc-line-demo">
+                            <div class="calc-line-demo__layout">
+                                <div class="calc-line-demo__controls">
+                                    <div class="calc-line-demo__row">
+                                        <p class="calc-line-demo__label" id="calc-line-demo-distance-label">{{ distanceLabel|sw_sanitize }}</p>
+                                        <div class="calc-line-demo__range" data-calc-line-range-shell>
+                                            <div class="calc-line-demo__range-meta">
+                                                <span class="calc-line-demo__range-bubble" data-calc-line-distance-value>1 m</span>
+                                                <span class="calc-line-demo__range-max">10 m</span>
+                                            </div>
+                                            <input class="calc-line-demo__slider" type="range" min="0" max="10" step="0.1" value="1" aria-labelledby="calc-line-demo-distance-label" data-calc-line-distance>
+                                            <div class="calc-line-demo__ticks" aria-hidden="true">
+                                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="calc-line-demo__row">
+                                        <label class="calc-line-demo__label" for="calc-line-demo-angle">{{ angleLabel|sw_sanitize }}</label>
+                                        <select class="calc-line-demo__select" id="calc-line-demo-angle" data-calc-line-angle>
+                                            <option value="5">5&deg;</option>
+                                            <option value="10">10&deg;</option>
+                                            <option value="20">20&deg;</option>
+                                            <option value="30">30&deg;</option>
+                                            <option value="35">35&deg;</option>
+                                            <option value="45" selected>45&deg;</option>
+                                            <option value="60">60&deg;</option>
+                                            <option value="90">90&deg;</option>
+                                            <option value="110">110&deg;</option>
+                                            <option value="120">120&deg;</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="calc-line-demo__row calc-line-demo__row--output">
+                                        <span class="calc-line-demo__label">{{ lineLengthLabel|sw_sanitize }}</span>
+                                        <strong class="calc-line-demo__output" data-calc-line-output>0.83 m</strong>
+                                    </div>
+                                </div>
+
+                                <div class="calc-line-demo__visual">
+                                    <div class="calc-line-demo__frame">
+                                        <span class="calc-line-demo__angle" data-calc-line-angle-label>45&deg;</span>
+                                        <div class="calc-line-demo__projector" aria-hidden="true">
+                                            <span class="calc-line-demo__projector-top"></span>
+                                            <span class="calc-line-demo__projector-body"></span>
+                                            <span class="calc-line-demo__projector-nozzle"></span>
+                                        </div>
+                                        <div class="calc-line-demo__beam" data-calc-line-beam></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="calc-drawer__preview-note">{{ previewNote|sw_sanitize }}</div>
+                    </section>
+
+<section id="section2" class="d-none">
+                        <div id="wr" class="loaded main-section-2">
+                            <h2 class="mt0 mb15">{{ wallMountedLaserAngleTitle|sw_sanitize }}</h2>
+                            <hr>
+
+                            <div class="row">
+                                <div class="col-sm-7">
+                                    <div class="row calc-angle-row">
+                                        <div class="col-sm-4">
+                                            <p class="mb15" id="t-hoehe">{{ heightLabel|sw_sanitize }}</p>
+                                        </div>
+                                        <div class="col-sm-8 mb15">
+                                            <span class="irs irs--flat js-irs-0 irs-with-grid"><span
+                                                    class="irs"><span class="irs-line" tabindex="0"></span><span
+                                                        class="irs-min" style="visibility: visible;">0 m</span><span
+                                                        class="irs-max" style="visibility: visible;">10 m</span><span
+                                                        class="irs-from" style="visibility: hidden;">0</span><span
+                                                        class="irs-to" style="visibility: hidden;">0</span><span class="irs-single"
+                                                        style="left: 30.0000%;">3 m</span></span><span
+                                                    class="irs-grid" style="width: 96.4943%; left: 1.65283%;"><span class="irs-grid-pol" style="left: 0.0%"></span><span class="irs-grid-text js-grid-text-0" style="left: 0.0%; visibility: visible;">0</span><span class="irs-grid-pol" style="left: 10.0%"></span><span class="irs-grid-text js-grid-text-1" style="left: 10.0%; visibility: visible;">1</span><span class="irs-grid-pol" style="left: 20.0%"></span><span class="irs-grid-text js-grid-text-2" style="left: 20.0%; visibility: visible;">2</span><span class="irs-grid-pol" style="left: 30.0%"></span><span class="irs-grid-text js-grid-text-3" style="left: 30.0%; visibility: visible;">3</span><span class="irs-grid-pol" style="left: 40.0%"></span><span class="irs-grid-text js-grid-text-4" style="left: 40.0%; visibility: visible;">4</span><span class="irs-grid-pol" style="left: 50.0%"></span><span class="irs-grid-text js-grid-text-5" style="left: 50.0%; visibility: visible;">5</span><span class="irs-grid-pol" style="left: 60.0%"></span><span class="irs-grid-text js-grid-text-6" style="left: 60.0%; visibility: visible;">6</span><span class="irs-grid-pol" style="left: 70.0%"></span><span class="irs-grid-text js-grid-text-7" style="left: 70.0%; visibility: visible;">7</span><span class="irs-grid-pol" style="left: 80.0%"></span><span class="irs-grid-text js-grid-text-8" style="left: 80.0%; visibility: visible;">8</span><span class="irs-grid-pol" style="left: 90.0%"></span><span class="irs-grid-text js-grid-text-9" style="left: 90.0%; visibility: visible;">9</span><span class="irs-grid-pol" style="left: 100.0%"></span><span class="irs-grid-text js-grid-text-10" style="left: 100.0%; visibility: visible;">10</span></span><span
+                                                    class="irs-bar irs-bar--single" style="left: 0px; width: 30.0000%;"></span><span
+                                                    class="irs-shadow shadow-single" style="display: none;"></span><span class="irs-handle single"
+                                                    style="left: 30.0000%;"><i></i><i></i><i></i></span></span><input
+                                                type="text" name="hoehe" id="hoehe" value="3"
+                                                class="irs-hidden-input" tabindex="-1" readonly="" aria-labelledby="t-hoehe">
+                                        </div>
+                                    </div>
+
+                                    <hr class="mb15">
+
+                                    <div class="row calc-angle-row">
+                                        <div class="col-sm-4">
+                                            <p class="mb15" id="t-linienstart">{{ lineStartLabel|sw_sanitize }}</p>
+                                        </div>
+                                        <div class="col-sm-8 mb15">
+                                            <span class="irs irs--flat js-irs-1 irs-with-grid"><span
+                                                    class="irs"><span class="irs-line" tabindex="0"></span><span
+                                                        class="irs-min" style="visibility: visible;">0 m</span><span
+                                                        class="irs-max" style="visibility: visible;">25 m</span><span
+                                                        class="irs-from" style="visibility: hidden;">0</span><span
+                                                        class="irs-to" style="visibility: hidden;">0</span><span class="irs-single"
+                                                        style="left: 4.0000%;">1 m</span></span><span
+                                                    class="irs-grid" style="width: 96.4943%; left: 1.65283%;"><span class="irs-grid-pol" style="left: 0.0%"></span><span class="irs-grid-text js-grid-text-0" style="left: 0.0%; visibility: visible;">0</span><span class="irs-grid-pol" style="left: 10.0%"></span><span class="irs-grid-text js-grid-text-1" style="left: 10.0%; visibility: visible;">2.5</span><span class="irs-grid-pol" style="left: 20.0%"></span><span class="irs-grid-text js-grid-text-2" style="left: 20.0%; visibility: visible;">5</span><span class="irs-grid-pol" style="left: 30.0%"></span><span class="irs-grid-text js-grid-text-3" style="left: 30.0%; visibility: visible;">7.5</span><span class="irs-grid-pol" style="left: 40.0%"></span><span class="irs-grid-text js-grid-text-4" style="left: 40.0%; visibility: visible;">10</span><span class="irs-grid-pol" style="left: 50.0%"></span><span class="irs-grid-text js-grid-text-5" style="left: 50.0%; visibility: visible;">12.5</span><span class="irs-grid-pol" style="left: 60.0%"></span><span class="irs-grid-text js-grid-text-6" style="left: 60.0%; visibility: visible;">15</span><span class="irs-grid-pol" style="left: 70.0%"></span><span class="irs-grid-text js-grid-text-7" style="left: 70.0%; visibility: visible;">17.5</span><span class="irs-grid-pol" style="left: 80.0%"></span><span class="irs-grid-text js-grid-text-8" style="left: 80.0%; visibility: visible;">20</span><span class="irs-grid-pol" style="left: 90.0%"></span><span class="irs-grid-text js-grid-text-9" style="left: 90.0%; visibility: visible;">22.5</span><span class="irs-grid-pol" style="left: 100.0%"></span><span class="irs-grid-text js-grid-text-10" style="left: 100.0%; visibility: visible;">25</span></span><span
+                                                    class="irs-bar irs-bar--single" style="left: 0px; width: 4.0000%;"></span><span
+                                                    class="irs-shadow shadow-single" style="display: none;"></span><span class="irs-handle single"
+                                                    style="left: 4.0000%;"><i></i><i></i><i></i></span></span><input
+                                                type="text" name="start" id="start" value="1"
+                                                class="irs-hidden-input" tabindex="-1" readonly="" aria-labelledby="t-linienstart">
+                                        </div>
+                                    </div>
+
+                                    <hr class="mb15">
+
+                                    <div class="row calc-angle-row">
+                                        <div class="col-sm-4">
+                                            <p class="mb15" id="t-linienende">{{ lineEndLabel|sw_sanitize }}</p>
+                                        </div>
+                                        <div class="col-sm-8 mb15">
+                                            <span class="irs irs--flat js-irs-2 irs-with-grid"><span
+                                                    class="irs"><span class="irs-line" tabindex="0"></span><span
+                                                        class="irs-min" style="visibility: visible;">0 m</span><span
+                                                        class="irs-max" style="visibility: visible;">25 m</span><span
+                                                        class="irs-from" style="visibility: hidden;">0</span><span
+                                                        class="irs-to" style="visibility: hidden;">0</span><span class="irs-single"
+                                                        style="left: 20.0000%;">5 m</span></span><span
+                                                    class="irs-grid" style="width: 96.4943%; left: 1.65283%;"><span class="irs-grid-pol" style="left: 0.0%"></span><span class="irs-grid-text js-grid-text-0" style="left: 0.0%; visibility: visible;">0</span><span class="irs-grid-pol" style="left: 10.0%"></span><span class="irs-grid-text js-grid-text-1" style="left: 10.0%; visibility: visible;">2.5</span><span class="irs-grid-pol" style="left: 20.0%"></span><span class="irs-grid-text js-grid-text-2" style="left: 20.0%; visibility: visible;">5</span><span class="irs-grid-pol" style="left: 30.0%"></span><span class="irs-grid-text js-grid-text-3" style="left: 30.0%; visibility: visible;">7.5</span><span class="irs-grid-pol" style="left: 40.0%"></span><span class="irs-grid-text js-grid-text-4" style="left: 40.0%; visibility: visible;">10</span><span class="irs-grid-pol" style="left: 50.0%"></span><span class="irs-grid-text js-grid-text-5" style="left: 50.0%; visibility: visible;">12.5</span><span class="irs-grid-pol" style="left: 60.0%"></span><span class="irs-grid-text js-grid-text-6" style="left: 60.0%; visibility: visible;">15</span><span class="irs-grid-pol" style="left: 70.0%"></span><span class="irs-grid-text js-grid-text-7" style="left: 70.0%; visibility: visible;">17.5</span><span class="irs-grid-pol" style="left: 80.0%"></span><span class="irs-grid-text js-grid-text-8" style="left: 80.0%; visibility: visible;">20</span><span class="irs-grid-pol" style="left: 90.0%"></span><span class="irs-grid-text js-grid-text-9" style="left: 90.0%; visibility: visible;">22.5</span><span class="irs-grid-pol" style="left: 100.0%"></span><span class="irs-grid-text js-grid-text-10" style="left: 100.0%; visibility: visible;">25</span></span><span
+                                                    class="irs-bar irs-bar--single" style="left: 0px; width: 20.0000%;"></span><span
+                                                    class="irs-shadow shadow-single" style="display: none;"></span><span class="irs-handle single"
+                                                    style="left: 20.0000%;"><i></i><i></i><i></i></span></span><input
+                                                type="text" name="ende" id="ende" value="5"
+                                                class="irs-hidden-input" tabindex="-1" readonly="" aria-labelledby="t-linienende">
+                                        </div>
+                                    </div>
+
+                                    <hr class="mb15">
+
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <p class="mb15" id="t-linienwinkel">{{ lineAngleLabel|sw_sanitize }}</p>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <div id="wr-output" class="mb15 text-sm-right bold text-primary" data-angle-output>40.60°</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-5">
+                                    <div id="wr-image">
+                                        <img src="{{ asset('bundles/footercalculator/images/rechner-gradzahl.png') }}" alt="">
+                                        <div id="hoehe-img" style="top: 45%;left: 10%;background: #dadada;" data-angle-height-image>3</div>
+                                        <div id="start-img" style="top: 81%;left: 24.5%;background: #a8a8a8;" data-angle-start-image>1</div>
+                                        <div id="ende-img" style="top: 91.2%;left: 52%;background: #a8a8a8;" data-angle-end-image>5</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            (() => {
+                const calcLauncher = document.querySelector('[data-calc-launcher]');
+                const calcShell = document.querySelector('[data-calc-shell]');
+                const calcDrawer = document.querySelector('[data-calc-drawer]');
+                const calcBackdrop = document.querySelector('[data-calc-backdrop]');
+                const calcClose = document.querySelector('[data-calc-close]');
+                const calcToolButtons = Array.from(document.querySelectorAll('[data-calc-tool-button]'));
+                const calcPreview = document.querySelector('.calc-drawer__preview');
+
+                const calcLineDemo = document.querySelector('.calc-line-demo');
+                const calcLineDistanceInput = document.querySelector('[data-calc-line-distance]');
+                const calcLineDistanceValue = document.querySelector('[data-calc-line-distance-value]');
+                const calcLineAngleSelect = document.querySelector('[data-calc-line-angle]');
+                const calcLineAngleLabel = document.querySelector('[data-calc-line-angle-label]');
+                const calcLineOutput = document.querySelector('[data-calc-line-output]');
+                const calcLineBeam = document.querySelector('[data-calc-line-beam]');
+                const calcLineRangeShell = document.querySelector('[data-calc-line-range-shell]');
+
+                const angleHeightInput = document.querySelector('#hoehe');
+                const angleStartInput = document.querySelector('#start');
+                const angleEndInput = document.querySelector('#ende');
+                const angleOutput = document.querySelector('[data-angle-output]');
+                const angleHeightImage = document.querySelector('[data-angle-height-image]');
+                const angleStartImage = document.querySelector('[data-angle-start-image]');
+                const angleEndImage = document.querySelector('[data-angle-end-image]');
+
+                let calcHideTimer = null;
+                let calcLastFocused = null;
+
+                const formatCalcDistance = (value) => {
+                    const rounded = Number(value);
+                    if (!Number.isFinite(rounded)) return '0 m';
+                    return Number.isInteger(rounded) ? `${rounded.toFixed(0)} m` : `${rounded.toFixed(1)} m`;
+                };
+
+                const formatCalcLength = (value) => `${value.toFixed(2)} m`;
+
+                const updateCalcLineDemo = () => {
+                    if (
+                        !(calcLineDistanceInput instanceof HTMLInputElement) ||
+                        !(calcLineAngleSelect instanceof HTMLSelectElement) ||
+                        !(calcLineDistanceValue instanceof HTMLElement) ||
+                        !(calcLineAngleLabel instanceof HTMLElement) ||
+                        !(calcLineOutput instanceof HTMLElement) ||
+                        !(calcLineBeam instanceof HTMLElement) ||
+                        !(calcLineRangeShell instanceof HTMLElement)
+                    ) {
+                        return;
+                    }
+
+                    const distance = Number(calcLineDistanceInput.value);
+                    const angle = Number(calcLineAngleSelect.value);
+                    const min = Number(calcLineDistanceInput.min) || 0;
+                    const max = Number(calcLineDistanceInput.max) || 10;
+                    const progress = max > min ? ((distance - min) / (max - min)) * 100 : 0;
+                    const lineLength = 2 * distance * Math.tan((angle * Math.PI) / 360);
+                    const beamWidth = Math.max(18, Math.min(88, 18 + angle * 0.52));
+
+                    calcLineDistanceValue.textContent = formatCalcDistance(distance);
+                    calcLineAngleLabel.innerHTML = `${angle}&deg;`;
+                    calcLineOutput.textContent = formatCalcLength(lineLength);
+                    calcLineBeam.style.setProperty('--calc-beam-width', `${beamWidth}%`);
+                    calcLineRangeShell.style.setProperty('--calc-progress', `${progress}%`);
+                };
+
+                const getOuterIrs = (input) => {
+                    if (!(input instanceof HTMLInputElement)) return null;
+                    const parent = input.parentElement;
+                    if (!(parent instanceof HTMLElement)) return null;
+
+                    return Array.from(parent.children).find((element) => {
+                        return element instanceof HTMLElement && element.classList.contains('irs');
+                    }) ?? null;
+                };
+
+                const clampNumber = (value, min, max) => {
+                    const number = Number(value);
+                    if (!Number.isFinite(number)) return min;
+                    return Math.min(Math.max(number, min), max);
+                };
+
+                const roundToStep = (value, step) => {
+                    const safeStep = Number(step) || 1;
+                    return Math.round(value / safeStep) * safeStep;
+                };
+
+                const formatPlainNumber = (value) => {
+                    const number = Number(value);
+                    if (!Number.isFinite(number)) return '0';
+                    return Number.isInteger(number) ? number.toFixed(0) : number.toFixed(1);
+                };
+
+                const setLegacyIrsValue = (control, value, dispatchInput = true) => {
+                    if (!control || !(control.input instanceof HTMLInputElement)) return;
+
+                    const nextValue = clampNumber(roundToStep(value, control.step), control.min, control.max);
+                    const percent = control.max > control.min
+                        ? ((nextValue - control.min) / (control.max - control.min)) * 100
+                        : 0;
+                    const displayValue = formatCalcDistance(nextValue);
+
+                    control.input.value = formatPlainNumber(nextValue);
+
+                    if (control.single instanceof HTMLElement) {
+                        control.single.textContent = displayValue;
+                        control.single.style.left = `${percent}%`;
+                    }
+
+                    if (control.bar instanceof HTMLElement) {
+                        control.bar.style.left = '0px';
+                        control.bar.style.width = `${percent}%`;
+                    }
+
+                    if (control.handle instanceof HTMLElement) {
+                        control.handle.style.left = `${percent}%`;
+                    }
+
+                    if (control.minLabel instanceof HTMLElement) {
+                        control.minLabel.textContent = formatCalcDistance(control.min);
+                    }
+
+                    if (control.maxLabel instanceof HTMLElement) {
+                        control.maxLabel.textContent = formatCalcDistance(control.max);
+                    }
+
+                    if (dispatchInput) {
+                        control.input.dispatchEvent(new Event('input', { bubbles: true }));
+                        control.input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                };
+
+                const getLegacyIrsValueFromPointer = (control, event) => {
+                    const line = control.line instanceof HTMLElement ? control.line : control.outer;
+                    if (!(line instanceof HTMLElement)) return control.min;
+
+                    const rect = line.getBoundingClientRect();
+                    const width = rect.width || 1;
+                    const percent = clampNumber((event.clientX - rect.left) / width, 0, 1);
+                    return control.min + ((control.max - control.min) * percent);
+                };
+
+                const initLegacyIrsControl = ({ input, min, max, step }) => {
+                    if (!(input instanceof HTMLInputElement)) return null;
+
+                    const outer = getOuterIrs(input);
+                    if (!(outer instanceof HTMLElement)) return null;
+
+                    const control = {
+                        input,
+                        outer,
+                        min,
+                        max,
+                        step,
+                        line: outer.querySelector('.irs-line'),
+                        single: outer.querySelector('.irs-single'),
+                        bar: outer.querySelector('.irs-bar--single'),
+                        handle: outer.querySelector('.irs-handle.single'),
+                        minLabel: outer.querySelector('.irs-min'),
+                        maxLabel: outer.querySelector('.irs-max'),
+                    };
+
+                    const updateFromPointer = (event) => {
+                        setLegacyIrsValue(control, getLegacyIrsValueFromPointer(control, event));
+                    };
+
+                    const stopDrag = () => {
+                        window.removeEventListener('pointermove', updateFromPointer);
+                        window.removeEventListener('pointerup', stopDrag);
+                    };
+
+                    outer.addEventListener('pointerdown', (event) => {
+                        event.preventDefault();
+                        updateFromPointer(event);
+                        window.addEventListener('pointermove', updateFromPointer);
+                        window.addEventListener('pointerup', stopDrag);
+                    });
+
+                    const keyboardTarget = control.line instanceof HTMLElement ? control.line : outer;
+                    keyboardTarget.addEventListener('keydown', (event) => {
+                        const current = Number(input.value) || min;
+                        let next = current;
+
+                        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+                            next = current + step;
+                        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+                            next = current - step;
+                        } else if (event.key === 'Home') {
+                            next = min;
+                        } else if (event.key === 'End') {
+                            next = max;
+                        } else {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        setLegacyIrsValue(control, next);
+                    });
+
+                    setLegacyIrsValue(control, Number(input.value), false);
+                    return control;
+                };
+
+                const angleIrsControls = [
+                    initLegacyIrsControl({ input: angleHeightInput, min: 0, max: 10, step: 0.1 }),
+                    initLegacyIrsControl({ input: angleStartInput, min: 0, max: 25, step: 0.1 }),
+                    initLegacyIrsControl({ input: angleEndInput, min: 0, max: 25, step: 0.1 }),
+                ].filter(Boolean);
+
+                const updateAngleDemo = () => {
+                    if (
+                        !(angleHeightInput instanceof HTMLInputElement) ||
+                        !(angleStartInput instanceof HTMLInputElement) ||
+                        !(angleEndInput instanceof HTMLInputElement) ||
+                        !(angleOutput instanceof HTMLElement)
+                    ) {
+                        return;
+                    }
+
+                    const height = Math.max(Number(angleHeightInput.value), 0.1);
+                    const start = Number(angleStartInput.value);
+                    const end = Number(angleEndInput.value);
+                    const safeEnd = Math.max(end, start);
+                    const angle = (Math.atan(safeEnd / height) - Math.atan(start / height)) * (180 / Math.PI);
+
+                    if (angleHeightImage instanceof HTMLElement) angleHeightImage.textContent = formatPlainNumber(height);
+                    if (angleStartImage instanceof HTMLElement) angleStartImage.textContent = formatPlainNumber(start);
+                    if (angleEndImage instanceof HTMLElement) angleEndImage.textContent = formatPlainNumber(safeEnd);
+
+                    angleOutput.textContent = `${angle.toFixed(2)}°`;
+                };
+
+                calcLineDistanceInput?.addEventListener('input', updateCalcLineDemo);
+                calcLineAngleSelect?.addEventListener('change', updateCalcLineDemo);
+                updateCalcLineDemo();
+
+                [angleHeightInput, angleStartInput, angleEndInput].forEach((input) => {
+                    input?.addEventListener('input', updateAngleDemo);
+                });
+                updateAngleDemo();
+
+                const isCalcDrawerOpen = () =>
+                    calcShell instanceof HTMLElement &&
+                    !calcShell.hidden &&
+                    calcShell.dataset.open === 'true';
+
+                const syncCalcPreview = (button) => {
+                    if (!(button instanceof HTMLElement)) return;
+
+                    const section1 = document.querySelector('#section1');
+                    const section2 = document.querySelector('#section2');
+                    const isLineDemo = button.dataset.calcButton === 'button1';
+
+                    if (section1 instanceof HTMLElement) {
+                        section1.classList.toggle('d-none', !isLineDemo);
+                    }
+
+                    if (section2 instanceof HTMLElement) {
+                        section2.classList.toggle('d-none', isLineDemo);
+                    }
+
+                    calcToolButtons.forEach((item) => {
+                        const isActive = item === button;
+                        item.classList.toggle('is-active', isActive);
+                        item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                    });
+
+                    calcPreview?.classList.toggle('is-line-demo', isLineDemo);
+
+                    if (isLineDemo && calcLineDemo instanceof HTMLElement) {
+                        updateCalcLineDemo();
+                    }
+
+                    if (!isLineDemo) {
+                        updateAngleDemo();
+                    }
+                };
+
+                const openCalcDrawer = () => {
+                    if (
+                        !(calcShell instanceof HTMLElement) ||
+                        !(calcDrawer instanceof HTMLElement) ||
+                        !(calcLauncher instanceof HTMLElement)
+                    ) {
+                        return;
+                    }
+
+                    if (typeof calcHideTimer === 'number') {
+                        window.clearTimeout(calcHideTimer);
+                        calcHideTimer = null;
+                    }
+
+                    calcLastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : calcLauncher;
+                    calcShell.hidden = false;
+                    calcShell.dataset.open = 'false';
+                    calcDrawer.setAttribute('aria-hidden', 'false');
+                    calcLauncher.setAttribute('aria-expanded', 'true');
+                    document.body.classList.add('calc-drawer-open');
+
+                    window.requestAnimationFrame(() => {
+                        calcShell.dataset.open = 'true';
+                    });
+
+                    window.setTimeout(() => {
+                        const target = calcToolButtons.find((button) => button.classList.contains('is-active')) ?? calcClose ?? calcDrawer;
+
+                        if (target instanceof HTMLElement) {
+                            target.focus();
+                        }
+                    }, 40);
+                };
+
+                const closeCalcDrawer = ({ restoreFocus = true } = {}) => {
+                    if (!(calcShell instanceof HTMLElement) || !(calcDrawer instanceof HTMLElement)) return;
+                    if (calcShell.hidden && calcShell.dataset.open !== 'true') return;
+
+                    if (typeof calcHideTimer === 'number') {
+                        window.clearTimeout(calcHideTimer);
+                    }
+
+                    calcShell.dataset.open = 'false';
+                    calcDrawer.setAttribute('aria-hidden', 'true');
+                    calcLauncher?.setAttribute('aria-expanded', 'false');
+                    document.body.classList.remove('calc-drawer-open');
+
+                    calcHideTimer = window.setTimeout(() => {
+                        calcShell.hidden = true;
+                        calcHideTimer = null;
+                    }, 260);
+
+                    if (restoreFocus && calcLastFocused instanceof HTMLElement) {
+                        calcLastFocused.focus();
+                    }
+                };
+
+                const getCalcFocusableElements = () => {
+                    if (!(calcShell instanceof HTMLElement)) return [];
+
+                    return Array.from(
+                        calcShell.querySelectorAll(
+                            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                        )
+                    ).filter(
+                        (element) =>
+                            element instanceof HTMLElement &&
+                            element.offsetParent !== null &&
+                            element.tabIndex >= 0
+                    );
+                };
+
+                if (calcToolButtons.length) {
+                    syncCalcPreview(calcToolButtons[0]);
+
+                    calcToolButtons.forEach((button) => {
+                        button.addEventListener('click', () => {
+                            syncCalcPreview(button);
+                        });
+                    });
+                }
+
+                calcLauncher?.addEventListener('click', () => {
+                    if (isCalcDrawerOpen()) {
+                        closeCalcDrawer();
+                    } else {
+                        openCalcDrawer();
+                    }
+                });
+
+                calcClose?.addEventListener('click', () => {
+                    closeCalcDrawer();
+                });
+
+                calcBackdrop?.addEventListener('click', () => {
+                    closeCalcDrawer();
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (!isCalcDrawerOpen()) return;
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeCalcDrawer();
+                        return;
+                    }
+
+                    if (event.key !== 'Tab') return;
+
+                    const focusable = getCalcFocusableElements();
+                    if (!focusable.length) return;
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    const activeElement = document.activeElement;
+
+                    if (event.shiftKey && activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                        return;
+                    }
+
+                    if (!event.shiftKey && activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                });
+            })();
+        });
+    </script>
+</div>
+
+
+
+     <style>
+        .irs {
+            position: relative;
+            display: block;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+        }
+
+        .irs-line {
+            position: relative;
+            display: block;
+            overflow: hidden;
+            outline: none !important
+        }
+
+        .irs-bar {
+            position: absolute;
+            display: block;
+            left: 0;
+            width: 0
+        }
+
+        .irs-shadow {
+            position: absolute;
+            display: none;
+            left: 0;
+            width: 0
+        }
+
+        .irs-handle {
+            position: absolute;
+            display: block;
+            box-sizing: border-box;
+            cursor: default;
+            z-index: 1
+        }
+
+        .irs-handle.type_last {
+            z-index: 2
+        }
+
+        .irs-min,
+        .irs-max {
+            position: absolute;
+            display: block;
+            cursor: default
+        }
+
+        .irs-min {
+            left: 0
+        }
+
+        .irs-max {
+            right: 0
+        }
+
+        .irs-from,
+        .irs-to,
+        .irs-single {
+            position: absolute;
+            display: block;
+            top: 0;
+            left: 0;
+            cursor: default;
+            white-space: nowrap
+        }
+
+        .irs-grid {
+            position: absolute;
+            display: none;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20px
+        }
+
+        .irs-with-grid .irs-grid {
+            display: block
+        }
+
+        .irs-grid-pol {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 8px;
+            background: #000
+        }
+
+        .irs-grid-pol.small {
+            height: 4px
+        }
+
+        .irs-grid-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 9px;
+            line-height: 9px;
+            padding: 0 3px;
+            color: #000
+        }
+
+        .irs-disable-mask {
+            position: absolute;
+            display: block;
+            top: 0;
+            left: -1%;
+            width: 102%;
+            height: 100%;
+            cursor: default;
+            background: rgba(0, 0, 0, 0);
+            z-index: 2
+        }
+
+        .lt-ie9 .irs-disable-mask {
+            background: #000;
+            filter: alpha(opacity=0);
+            cursor: not-allowed
+        }
+
+        .irs-disabled {
+            opacity: 0.4
+        }
+
+        .irs-hidden-input {
+            position: absolute !important;
+            display: block !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
+            font-size: 0 !important;
+            line-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden;
+            outline: none !important;
+            z-index: -9999 !important;
+            background: none !important;
+            border-style: solid !important;
+            border-color: transparent !important
+        }
+
+        .irs--flat {
+            height: 40px
+        }
+
+        .irs--flat.irs-with-grid {
+            height: 60px
+        }
+
+        .irs--flat .irs-line {
+            top: 25px;
+            height: 12px;
+            background-color: #e1e4e9;
+            border-radius: 4px
+        }
+
+        .irs--flat .irs-bar {
+            top: 25px;
+            height: 12px;
+            background-color: #4a4e6f
+        }
+
+        .irs--flat .irs-bar--single {
+            border-radius: 4px 0 0 4px
+        }
+
+        .irs--flat .irs-shadow {
+            height: 1px;
+            bottom: 16px;
+            background-color: #e1e4e9
+        }
+
+        .irs--flat .irs-handle {
+            top: 22px;
+            width: 16px;
+            height: 18px;
+            background-color: transparent
+        }
+
+        .irs--flat .irs-handle>i:first-child {
+            position: absolute;
+            display: block;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            margin-left: -1px;
+            background-color: #7e86c2
+        }
+
+        .irs--flat .irs-handle.state_hover>i:first-child,
+        .irs--flat .irs-handle:hover>i:first-child {
+            background-color: #7e86c2
+        }
+
+        .irs--flat .irs-min,
+        .irs--flat .irs-max {
+            top: 0;
+            padding: 1px 3px;
+            color: #999;
+            font-size: 10px;
+            line-height: 1.333;
+            text-shadow: none;
+            background-color: #e1e4e9;
+            border-radius: 4px
+        }
+
+        .irs--flat .irs-from,
+        .irs--flat .irs-to,
+        .irs--flat .irs-single {
+            color: white;
+            font-size: 10px;
+            line-height: 1.333;
+            text-shadow: none;
+            padding: 1px 5px;
+            background-color: #4a4e6f;
+            border-radius: 4px
+        }
+
+        .irs--flat .irs-from:before,
+        .irs--flat .irs-to:before,
+        .irs--flat .irs-single:before {
+            position: absolute;
+            display: block;
+            content: "";
+            bottom: -6px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            margin-left: -3px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            border-top-color: #4a4e6f
+        }
+
+        .irs--flat .irs-grid-pol {
+            background-color: #e1e4e9
+        }
+
+        .irs--flat .irs-grid-text {
+            color: #999
+        }
+
+        .irs--big {
+            height: 55px
+        }
+
+        .irs--big.irs-with-grid {
+            height: 70px
+        }
+
+        .irs--big .irs-line {
+            top: 33px;
+            height: 12px;
+            background-color: white;
+            background: linear-gradient(to bottom, #ddd -50%, white 150%);
+            border: 1px solid #ccc;
+            border-radius: 12px
+        }
+
+        .irs--big .irs-bar {
+            top: 33px;
+            height: 12px;
+            background-color: #92bce0;
+            border: 1px solid #428bca;
+            background: linear-gradient(to bottom, #ffffff 0%, #428bca 30%, #b9d4ec 100%);
+            box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.5)
+        }
+
+        .irs--big .irs-bar--single {
+            border-radius: 12px 0 0 12px
+        }
+
+        .irs--big .irs-shadow {
+            height: 1px;
+            bottom: 16px;
+            background-color: rgba(66, 139, 202, 0.5)
+        }
+
+        .irs--big .irs-handle {
+            top: 25px;
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.3);
+            background-color: #cbcfd5;
+            background: linear-gradient(to bottom, white 0%, #B4B9BE 30%, white 100%);
+            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2), inset 0 0 3px 1px white;
+            border-radius: 30px
+        }
+
+        .irs--big .irs-handle.state_hover,
+        .irs--big .irs-handle:hover {
+            border-color: rgba(0, 0, 0, 0.45);
+            background-color: #939ba7;
+            background: linear-gradient(to bottom, white 0%, #919BA5 30%, white 100%)
+        }
+
+        .irs--big .irs-min,
+        .irs--big .irs-max {
+            top: 0;
+            padding: 1px 5px;
+            color: white;
+            text-shadow: none;
+            background-color: #9f9f9f;
+            border-radius: 3px
+        }
+
+        .irs--big .irs-from,
+        .irs--big .irs-to,
+        .irs--big .irs-single {
+            color: white;
+            text-shadow: none;
+            padding: 1px 5px;
+            background-color: #428bca;
+            background: linear-gradient(to bottom, #428bca 0%, #3071a9 100%);
+            border-radius: 3px
+        }
+
+        .irs--big .irs-grid-pol {
+            background-color: #428bca
+        }
+
+        .irs--big .irs-grid-text {
+            color: #428bca
+        }
+
+        .irs--modern {
+            height: 55px
+        }
+
+        .irs--modern.irs-with-grid {
+            height: 55px
+        }
+
+        .irs--modern .irs-line {
+            top: 25px;
+            height: 5px;
+            background-color: #d1d6e0;
+            background: linear-gradient(to bottom, #e0e4ea 0%, #d1d6e0 100%);
+            border: 1px solid #a3adc1;
+            border-bottom-width: 0;
+            border-radius: 5px
+        }
+
+        .irs--modern .irs-bar {
+            top: 25px;
+            height: 5px;
+            background: #20b426;
+            background: linear-gradient(to bottom, #20b426 0%, #18891d 100%)
+        }
+
+        .irs--modern .irs-bar--single {
+            border-radius: 5px 0 0 5px
+        }
+
+        .irs--modern .irs-shadow {
+            height: 1px;
+            bottom: 21px;
+            background-color: rgba(209, 214, 224, 0.5)
+        }
+
+        .irs--modern .irs-handle {
+            top: 37px;
+            width: 12px;
+            height: 13px;
+            border: 1px solid #a3adc1;
+            border-top-width: 0;
+            box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 3px 3px
+        }
+
+        .irs--modern .irs-handle>i:nth-child(1) {
+            position: absolute;
+            display: block;
+            top: -4px;
+            left: 1px;
+            width: 6px;
+            height: 6px;
+            border: 1px solid #a3adc1;
+            background: white;
+            transform: rotate(45deg)
+        }
+
+        .irs--modern .irs-handle>i:nth-child(2) {
+            position: absolute;
+            display: block;
+            box-sizing: border-box;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 12px;
+            background: #e9e6e6;
+            background: linear-gradient(to bottom, white 0%, #e9e6e6 100%);
+            border-radius: 0 0 3px 3px
+        }
+
+        .irs--modern .irs-handle>i:nth-child(3) {
+            position: absolute;
+            display: block;
+            box-sizing: border-box;
+            top: 3px;
+            left: 3px;
+            width: 4px;
+            height: 5px;
+            border-left: 1px solid #a3adc1;
+            border-right: 1px solid #a3adc1
+        }
+
+        .irs--modern .irs-handle.state_hover,
+        .irs--modern .irs-handle:hover {
+            border-color: #7685a2;
+            background: #c3c7cd;
+            background: linear-gradient(to bottom, #ffffff 0%, #919ba5 30%, #ffffff 100%)
+        }
+
+        .irs--modern .irs-handle.state_hover>i:nth-child(1),
+        .irs--modern .irs-handle:hover>i:nth-child(1) {
+            border-color: #7685a2
+        }
+
+        .irs--modern .irs-handle.state_hover>i:nth-child(3),
+        .irs--modern .irs-handle:hover>i:nth-child(3) {
+            border-color: #48536a
+        }
+
+        .irs--modern .irs-min,
+        .irs--modern .irs-max {
+            top: 0;
+            font-size: 10px;
+            line-height: 1.333;
+            text-shadow: none;
+            padding: 1px 5px;
+            color: white;
+            background-color: #d1d6e0;
+            border-radius: 5px
+        }
+
+        .irs--modern .irs-from,
+        .irs--modern .irs-to,
+        .irs--modern .irs-single {
+            font-size: 10px;
+            line-height: 1.333;
+            text-shadow: none;
+            padding: 1px 5px;
+            background-color: #20b426;
+            color: white;
+            border-radius: 5px
+        }
+
+        .irs--modern .irs-from:before,
+        .irs--modern .irs-to:before,
+        .irs--modern .irs-single:before {
+            position: absolute;
+            display: block;
+            content: "";
+            bottom: -6px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            margin-left: -3px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            border-top-color: #20b426
+        }
+
+        .irs--modern .irs-grid {
+            height: 25px
+        }
+
+        .irs--modern .irs-grid-pol {
+            background-color: #dedede
+        }
+
+        .irs--modern .irs-grid-text {
+            color: silver;
+            font-size: 13px
+        }
+
+        .irs--sharp {
+            height: 50px;
+            font-size: 12px;
+            line-height: 1
+        }
+
+        .irs--sharp.irs-with-grid {
+            height: 57px
+        }
+
+        .irs--sharp .irs-line {
+            top: 30px;
+            height: 2px;
+            background-color: black;
+            border-radius: 2px
+        }
+
+        .irs--sharp .irs-bar {
+            top: 30px;
+            height: 2px;
+            background-color: #ee22fa
+        }
+
+        .irs--sharp .irs-bar--single {
+            border-radius: 2px 0 0 2px
+        }
+
+        .irs--sharp .irs-shadow {
+            height: 1px;
+            bottom: 21px;
+            background-color: rgba(0, 0, 0, 0.5)
+        }
+
+        .irs--sharp .irs-handle {
+            top: 25px;
+            width: 10px;
+            height: 10px;
+            background-color: #a804b2
+        }
+
+        .irs--sharp .irs-handle>i:first-child {
+            position: absolute;
+            display: block;
+            top: 100%;
+            left: 0;
+            width: 0;
+            height: 0;
+            border: 5px solid transparent;
+            border-top-color: #a804b2
+        }
+
+        .irs--sharp .irs-handle.state_hover,
+        .irs--sharp .irs-handle:hover {
+            background-color: black
+        }
+
+        .irs--sharp .irs-handle.state_hover>i:first-child,
+        .irs--sharp .irs-handle:hover>i:first-child {
+            border-top-color: black
+        }
+
+        .irs--sharp .irs-min,
+        .irs--sharp .irs-max {
+            color: white;
+            font-size: 14px;
+            line-height: 1;
+            top: 0;
+            padding: 3px 4px;
+            opacity: 0.4;
+            background-color: #a804b2;
+            border-radius: 2px
+        }
+
+        .irs--sharp .irs-from,
+        .irs--sharp .irs-to,
+        .irs--sharp .irs-single {
+            font-size: 14px;
+            line-height: 1;
+            text-shadow: none;
+            padding: 3px 4px;
+            background-color: #a804b2;
+            color: white;
+            border-radius: 2px
+        }
+
+        .irs--sharp .irs-from:before,
+        .irs--sharp .irs-to:before,
+        .irs--sharp .irs-single:before {
+            position: absolute;
+            display: block;
+            content: "";
+            bottom: -6px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            margin-left: -3px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            border-top-color: #a804b2
+        }
+
+        .irs--sharp .irs-grid {
+            height: 25px
+        }
+
+        .irs--sharp .irs-grid-pol {
+            background-color: #dedede
+        }
+
+        .irs--sharp .irs-grid-text {
+            color: silver;
+            font-size: 13px
+        }
+
+        .irs--round {
+            height: 50px
+        }
+
+        .irs--round.irs-with-grid {
+            height: 65px
+        }
+
+        .irs--round .irs-line {
+            top: 36px;
+            height: 4px;
+            background-color: #dee4ec;
+            border-radius: 4px
+        }
+
+        .irs--round .irs-bar {
+            top: 36px;
+            height: 4px;
+            background-color: #006cfa
+        }
+
+        .irs--round .irs-bar--single {
+            border-radius: 4px 0 0 4px
+        }
+
+        .irs--round .irs-shadow {
+            height: 4px;
+            bottom: 21px;
+            background-color: rgba(222, 228, 236, 0.5)
+        }
+
+        .irs--round .irs-handle {
+            top: 26px;
+            width: 24px;
+            height: 24px;
+            border: 4px solid #006cfa;
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 255, 0.3)
+        }
+
+        .irs--round .irs-handle.state_hover,
+        .irs--round .irs-handle:hover {
+            background-color: #f0f6ff
+        }
+
+        .irs--round .irs-min,
+        .irs--round .irs-max {
+            color: #333;
+            font-size: 14px;
+            line-height: 1;
+            top: 0;
+            padding: 3px 5px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 4px
+        }
+
+        .irs--round .irs-from,
+        .irs--round .irs-to,
+        .irs--round .irs-single {
+            font-size: 14px;
+            line-height: 1;
+            text-shadow: none;
+            padding: 3px 5px;
+            background-color: #006cfa;
+            color: white;
+            border-radius: 4px
+        }
+
+        .irs--round .irs-from:before,
+        .irs--round .irs-to:before,
+        .irs--round .irs-single:before {
+            position: absolute;
+            display: block;
+            content: "";
+            bottom: -6px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            margin-left: -3px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            border-top-color: #006cfa
+        }
+
+        .irs--round .irs-grid {
+            height: 25px
+        }
+
+        .irs--round .irs-grid-pol {
+            background-color: #dedede
+        }
+
+        .irs--round .irs-grid-text {
+            color: silver;
+            font-size: 13px
+        }
+
+        .irs--square {
+            height: 50px
+        }
+
+        .irs--square.irs-with-grid {
+            height: 60px
+        }
+
+        .irs--square .irs-line {
+            top: 31px;
+            height: 4px;
+            background-color: #dedede
+        }
+
+        .irs--square .irs-bar {
+            top: 31px;
+            height: 4px;
+            background-color: black
+        }
+
+        .irs--square .irs-shadow {
+            height: 2px;
+            bottom: 21px;
+            background-color: #dedede
+        }
+
+        .irs--square .irs-handle {
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            border: 3px solid black;
+            background-color: white;
+            -webkit-transform: rotate(45deg);
+            -ms-transform: rotate(45deg);
+            transform: rotate(45deg)
+        }
+
+        .irs--square .irs-handle.state_hover,
+        .irs--square .irs-handle:hover {
+            background-color: #f0f6ff
+        }
+
+        .irs--square .irs-min,
+        .irs--square .irs-max {
+            color: #333;
+            font-size: 14px;
+            line-height: 1;
+            top: 0;
+            padding: 3px 5px;
+            background-color: rgba(0, 0, 0, 0.1)
+        }
+
+        .irs--square .irs-from,
+        .irs--square .irs-to,
+        .irs--square .irs-single {
+            font-size: 14px;
+            line-height: 1;
+            text-shadow: none;
+            padding: 3px 5px;
+            background-color: black;
+            color: white
+        }
+
+        .irs--square .irs-grid {
+            height: 25px
+        }
+
+        .irs--square .irs-grid-pol {
+            background-color: #dedede
+        }
+
+        .irs--square .irs-grid-text {
+            color: silver;
+            font-size: 11px
+        }
+
+        /* ========================================
+                FOOTER SECTION - Contact Widget
+                ======================================== */
+
+        .Industrie {
+            background: #212330;
+        }
+
+        #rz-contact-card {
+            max-width: 300px;
+            width: 100%;
+        }
+
+        #rz-contact-widget .rz-footer-contact {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #rz-contact-widget .rz-footer-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            color: #522604;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(82, 38, 4, 0.08);
+        }
+
+        #rz-contact-widget .rz-footer-item:last-child {
+            border-bottom: none;
+        }
+
+        #rz-contact-widget .rz-footer-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 15px;
+            color: #522604;
+            flex-shrink: 0;
+        }
+
+        #rz-contact-widget a {
+            text-decoration: none;
+            color: #522604;
+            transition: 0.2s ease;
+        }
+
+        #rz-contact-widget a:hover {
+            opacity: 0.7;
+        }
+
+        /* ========================================
+                TOOL CONTAINERS - LLR & WR Tools
+                ======================================== */
+
+        #llr {
+            margin: 0 0 20px;
+            padding: 15px 15px 1px;
+            background: #f5f5f5 url("/images/tool-llr/loader.svg") center center no-repeat;
+            background-size: 120px 120px;
+            min-height: 180px;
+        }
+
+        #llr.loaded {
+            background-image: none;
+        }
+
+        #llr hr {
+            margin: 0 0 15px !important;
+            border-color: #e3e3e3;
+        }
+
+        #llr-image {
+            max-width: 100%;
+            margin: 0 0 15px;
+            border: 1px solid #e3e3e3;
+        }
+
+        #wr {
+            margin: 0 0 20px;
+            padding: 15px 15px 1px;
+            background: #f5f5f5 url("/images/tool-llr/loader.svg") center center no-repeat;
+            background-size: 120px 120px;
+            min-height: 180px;
+        }
+
+        #wr.loaded {
+            background-image: none;
+        }
+
+        #wr hr {
+            margin: 0 0 15px !important;
+            border-color: #e3e3e3;
+        }
+
+        #wr-image {
+            margin: 0 0 15px;
+            border: 1px solid #e3e3e3;
+            position: relative;
+        }
+
+        #wr-image img {
+            max-width: 100%;
+        }
+
+        #wr-image>div {
+            position: absolute;
+            width: 18px;
+            height: 12px;
+            line-height: 12px;
+            font-size: 10px;
+            text-align: center;
+            color: #000;
+            margin: -6px 0 0 -9px;
+        }
+
+        /* ========================================
+                RANGE SLIDER - Input Control
+                ======================================== */
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b3f59;
+            cursor: pointer;
+            margin-top: -5px;
+        }
+
+        :root {
+            --accent: #e10600;
+            --accent-rgb: 225, 6, 0;
+            --black: #111111;
+            --bg-light: #f6f7f8;
+            --dark: #1a1c1e;
+            --surface-white: #ffffff;
+            --surface-soft: #ffffff;
+            --surface-muted: #ffffff;
+            --surface-dark: #15191e;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --white: #ffffff;
+            --container-max: 1320px;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --radius-card: 12px;
+            --radius-panel: 12px;
+            --space-section: clamp(6rem, 8vw, 7.5rem);
+            --shadow-soft: 0 8px 22px rgba(17, 17, 17, 0.065);
+            --shadow-card: 0 3px 10px rgba(15, 23, 42, 0.05);
+            --shadow-card-hover: 0 8px 18px rgba(15, 23, 42, 0.09);
+            --shadow-card-dark: 0 10px 22px rgba(0, 0, 0, 0.34);
+        }
+
+
+
+        .calc-launcher {
+            position: fixed;
+            right: clamp(1rem, 2vw, 1.6rem);
+            bottom: clamp(1rem, 2vw, 1.6rem);
+            z-index: 3200;
+            isolation: isolate;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.72rem;
+            padding: 0.7rem 1rem 0.7rem 0.76rem;
+            border: 1px solid #a30a00;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff3b1f, #e10600 56%, #b40000);
+            color: #ffffff;
+            box-shadow:
+                0 18px 40px rgba(145, 12, 4, 0.34),
+                0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+            cursor: pointer;
+            transition:
+                background 0.22s ease,
+                border-color 0.22s ease,
+                transform 0.22s ease,
+                box-shadow 0.22s ease;
+            animation: calc-launcher-pulse 2.8s ease-in-out infinite;
+        }
+
+        .calc-launcher::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border: 1px solid rgba(225, 6, 0, 0.24);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0.75;
+        }
+
+        .calc-launcher:hover,
+        .calc-launcher:focus-visible {
+            background: linear-gradient(135deg, #ff4a30, #f01a0e 56%, #c20000);
+            border-color: #b40000;
+            transform: translateY(-2px);
+            box-shadow:
+                0 24px 52px rgba(145, 12, 4, 0.42),
+                0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+        }
+
+        .calc-launcher[aria-expanded="true"] {
+            background: linear-gradient(135deg, #cb1200, #a30000);
+            border-color: #870000;
+            animation: none;
+        }
+
+        .calc-launcher__icon {
+            display: grid;
+            place-items: center;
+            width: 2.05rem;
+            height: 2.05rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+            flex-shrink: 0;
+        }
+
+        .calc-launcher__icon svg {
+            width: 1.14rem;
+            height: 1.14rem;
+        }
+
+        .calc-launcher__label {
+            font-size: 0.96rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        @keyframes calc-launcher-pulse {
+
+            0%,
+            100% {
+                box-shadow:
+                    0 18px 40px rgba(145, 12, 4, 0.34),
+                    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+            }
+
+            50% {
+                box-shadow:
+                    0 22px 48px rgba(145, 12, 4, 0.42),
+                    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+                    0 0 0 8px rgba(225, 6, 0, 0.08);
+            }
+        }
+
+        .calc-utility {
+            position: fixed;
+            inset: 0;
+            z-index: 3150;
+        }
+
+        .calc-utility[hidden] {
+            display: none;
+        }
+
+        .calc-utility-backdrop {
+            position: absolute;
+            inset: 0;
+            border: 0;
+            background: rgba(17, 17, 17, 0.38);
+            opacity: 0;
+            cursor: pointer;
+            transition: opacity 0.24s ease;
+        }
+
+        .calc-drawer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: min(34rem, calc(100vw - 1rem));
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border-left: 1px solid rgba(17, 17, 17, 0.08);
+            box-shadow: -24px 0 54px rgba(17, 17, 17, 0.16);
+            transform: translateX(100%);
+            transition: transform 0.28s ease;
+        }
+
+        .calc-utility[data-open="true"] .calc-utility-backdrop {
+            opacity: 1;
+        }
+
+        .calc-utility[data-open="true"] .calc-drawer {
+            transform: translateX(0);
+        }
+
+        .calc-drawer__header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.3rem 1.3rem 1rem;
+            border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+        }
+
+        .calc-drawer__eyebrow {
+            margin: 0 0 0.3rem;
+            color: var(--accent);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .calc-drawer__header h2 {
+            font-size: clamp(1.45rem, 2vw, 1.85rem);
+            line-height: 1.12;
+        }
+
+        .calc-drawer__close {
+            display: inline-grid;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0;
+            border: 1px solid rgba(17, 17, 17, 0.08);
+            border-radius: 999px;
+            background: #ffffff;
+            color: #111111;
+            cursor: pointer;
+            transition:
+                color 0.2s ease,
+                border-color 0.2s ease,
+                background 0.2s ease;
+        }
+
+        .calc-drawer__close:hover,
+        .calc-drawer__close:focus-visible {
+            color: var(--accent);
+            border-color: rgba(225, 6, 0, 0.28);
+            background: rgba(225, 6, 0, 0.04);
+        }
+
+        .calc-drawer__close span {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .calc-drawer__body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem 1.3rem 1.4rem;
+            display: grid;
+            gap: 1.15rem;
+            align-content: start;
+        }
+
+        .calc-drawer__intro {
+            padding: 1rem 1.05rem;
+            border: 1px solid rgba(17, 17, 17, 0.08);
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(246, 247, 248, 0.92), rgba(255, 255, 255, 1));
+        }
+
+        .calc-drawer__intro p {
+            color: #525a67;
+            font-size: 0.96rem;
+            line-height: 1.6;
+        }
+
+        .calc-drawer__layout {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .calc-drawer__tools {
+            display: grid;
+            gap: 0.72rem;
+        }
+
+        .calc-drawer__tool {
+            width: 100%;
+            padding: 0.95rem 1rem;
+            border: 1px solid rgba(17, 17, 17, 0.08);
+            border-radius: 16px;
+            background: #ffffff;
+            color: #111111;
+            text-align: left;
+            cursor: pointer;
+            transition:
+                border-color 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .calc-drawer__tool:hover,
+        .calc-drawer__tool:focus-visible {
+            border-color: rgba(225, 6, 0, 0.28);
+            background: rgba(225, 6, 0, 0.02);
+            transform: translateY(-1px);
+        }
+
+        .calc-drawer__tool.is-active {
+            border-color: rgba(225, 6, 0, 0.38);
+            background: linear-gradient(180deg, rgba(225, 6, 0, 0.05), rgba(255, 255, 255, 1));
+            box-shadow: 0 10px 22px rgba(17, 17, 17, 0.06);
+        }
+
+        .calc-drawer__tool-title,
+        .calc-drawer__tool-meta {
+            display: block;
+        }
+
+        .calc-drawer__tool-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .calc-drawer__tool-meta {
+            margin-top: 0.2rem;
+            color: #606978;
+            font-size: 0.84rem;
+        }
+
+        .calc-drawer__preview {
+            display: grid;
+            gap: 0.95rem;
+            padding: 1.15rem;
+            border-radius: 18px;
+            background: #111111;
+            color: #ffffff;
+        }
+
+        .calc-drawer__preview-kicker {
+            color: rgba(255, 255, 255, 0.66);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .calc-drawer__preview h3 {
+            font-size: 1.28rem;
+            line-height: 1.2;
+        }
+
+        .calc-drawer__preview>p[data-calc-preview-description] {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.96rem;
+        }
+
+        .calc-drawer__preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.7rem;
+        }
+
+        .calc-drawer__preview-card {
+            padding: 0.82rem 0.8rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .calc-drawer__preview-card span {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.73rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .calc-drawer__preview-card strong {
+            display: block;
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
+
+        .calc-drawer__preview-note {
+            padding-top: 0.15rem;
+            color: rgba(255, 255, 255, 0.74);
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        .calc-drawer__preview.is-line-demo {
+            border: 1px solid #d9dde4;
+            background: #ececec;
+            color: #272d35;
+        }
+
+        .calc-drawer__preview.is-line-demo .calc-drawer__preview-kicker {
+            color: #6d7480;
+        }
+
+        .calc-drawer__preview.is-line-demo>p[data-calc-preview-description] {
+            color: #5c6470;
+        }
+
+        .calc-drawer__preview.is-line-demo .calc-drawer__preview-note {
+            color: #5c6470;
+        }
+
+        .calc-line-demo {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .calc-line-demo__layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+            gap: 1rem 1.2rem;
+            align-items: center;
+        }
+
+        .calc-line-demo__controls {
+            border-top: 1px solid #d7dce4;
+        }
+
+        .calc-line-demo__row {
+            display: grid;
+            grid-template-columns: 5.6rem minmax(0, 1fr);
+            gap: 0.95rem;
+            align-items: center;
+            padding: 0.95rem 0;
+        }
+
+        .calc-line-demo__row+.calc-line-demo__row {
+            border-top: 1px solid #d7dce4;
+        }
+
+        .calc-line-demo__label {
+            margin: 0;
+            color: #3b4250;
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .calc-line-demo__range {
+            --calc-progress: 10%;
+            display: grid;
+            gap: 0.42rem;
+        }
+
+        .calc-line-demo__range-meta {
+            position: relative;
+            min-height: 1.5rem;
+        }
+
+        .calc-line-demo__range-bubble {
+            position: absolute;
+            top: 0;
+            left: var(--calc-progress);
+            transform: translateX(-50%);
+            padding: 0.18rem 0.44rem;
+            border-radius: 7px;
+            background: #4b4f74;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .calc-line-demo__range-max {
+            position: absolute;
+            top: 0;
+            right: 0;
+            color: #a0a8b4;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .calc-line-demo__slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 12px;
+            margin: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4b4f74 var(--calc-progress), #d8dde4 var(--calc-progress));
+            outline: none;
+        }
+
+        .calc-line-demo__slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            background: #4b4f74;
+            box-shadow: 0 3px 8px rgba(17, 17, 17, 0.15);
+            cursor: pointer;
+        }
+
+        .calc-line-demo__slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            background: #4b4f74;
+            box-shadow: 0 3px 8px rgba(17, 17, 17, 0.15);
+            cursor: pointer;
+        }
+
+        .calc-line-demo__slider::-moz-range-track {
+            height: 12px;
+            border-radius: 999px;
+            background: transparent;
+        }
+
+        .calc-line-demo__ticks {
+            display: grid;
+            grid-template-columns: repeat(11, minmax(0, 1fr));
+            color: #8d96a3;
+            font-size: 0.65rem;
+            line-height: 1;
+        }
+
+        .calc-line-demo__ticks span {
+            text-align: center;
+        }
+
+        .calc-line-demo__select {
+            width: 100%;
+            min-height: 2.8rem;
+            border: 1px solid #9da6b3;
+            border-radius: 16px;
+            background: #f8f8f8;
+            color: #232a35;
+            font-size: 0.98rem;
+            padding: 0.58rem 0.9rem;
+        }
+
+        .calc-line-demo__output {
+            color: #232a35;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .calc-line-demo__visual {
+            min-width: 0;
+        }
+
+        .calc-line-demo__frame {
+            position: relative;
+            min-height: 12.5rem;
+            border: 1px solid #d2d8e0;
+            background: #f4f4f4;
+            overflow: hidden;
+        }
+
+        .calc-line-demo__angle {
+            position: absolute;
+            top: 0.7rem;
+            right: 0.7rem;
+            padding: 0.22rem 0.5rem;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #4b5563;
+            font-size: 0.74rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .calc-line-demo__projector {
+            position: absolute;
+            top: 1rem;
+            left: 50%;
+            width: 3.3rem;
+            height: 2.9rem;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .calc-line-demo__projector-top,
+        .calc-line-demo__projector-body,
+        .calc-line-demo__projector-nozzle {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f1f1f;
+        }
+
+        .calc-line-demo__projector-top {
+            top: 0;
+            width: 2.1rem;
+            height: 0.38rem;
+        }
+
+        .calc-line-demo__projector-body {
+            top: 0.34rem;
+            width: 1.2rem;
+            height: 0.82rem;
+            border-radius: 0 0 0.2rem 0.2rem;
+        }
+
+        .calc-line-demo__projector-nozzle {
+            top: 1.12rem;
+            width: 0.36rem;
+            height: 0.78rem;
+            border-radius: 0.2rem;
+        }
+
+        .calc-line-demo__beam {
+            --calc-beam-width: 41%;
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: var(--calc-beam-width);
+            height: 72%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(166, 170, 178, 0.34), rgba(166, 170, 178, 0.82));
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        }
+
+        .calc-drawer[data-variant="v3"] {
+            background: var(--bg-light);
+            border-left-color: #e0e7ef;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__header {
+            border-bottom-color: #e0e7ef;
+            background: var(--surface-white);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__intro {
+            border-color: #e5ebf3;
+            background: var(--surface-white);
+            box-shadow: var(--shadow-card);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tools {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.78rem;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool {
+            position: relative;
+            overflow: hidden;
+            min-height: 6.8rem;
+            border-color: #e5ebf3;
+            background: var(--surface-white);
+            box-shadow: var(--shadow-card);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool:hover,
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool:focus-visible {
+            border-color: #c5d1df;
+            background: var(--surface-white);
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-1px);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool.is-active {
+            border-color: #111111;
+            background: var(--surface-white);
+            box-shadow:
+                var(--shadow-card-hover),
+                0 0 0 1px rgba(17, 17, 17, 0.04) inset;
+            transform: translateY(-1px);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool.is-active::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: #111111;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__tool.is-active .calc-drawer__tool-meta {
+            color: #48515e;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview,
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview.is-line-demo {
+            border: 1px solid #e5ebf3;
+            background: var(--surface-white);
+            color: #1f2630;
+            box-shadow: var(--shadow-card);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview-kicker {
+            color: #777f8b;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview>p[data-calc-preview-description],
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview-note {
+            color: #5f6774;
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview-card {
+            background: var(--surface-white);
+            border: 1px solid #e5ebf3;
+            box-shadow: var(--shadow-card);
+        }
+
+        .calc-drawer[data-variant="v3"] .calc-drawer__preview-card span {
+            color: #7a828d;
+        }
+
+        @media (max-width: 920px) {
+            .calc-launcher {
+                right: 0.85rem;
+                bottom: 0.85rem;
+                padding-right: 0.9rem;
+            }
+
+            .calc-drawer {
+                width: min(100vw, 32rem);
+            }
+
+            .calc-drawer__body,
+            .calc-drawer__header {
+                padding-inline: 1rem;
+            }
+
+            .calc-line-demo__layout {
+                grid-template-columns: 1fr;
+            }
+
+            .calc-drawer[data-variant="v3"] .calc-drawer__tools {
+                grid-template-columns: 1fr;
+            }
+
+            .calc-drawer__preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .calc-launcher {
+                gap: 0.55rem;
+                padding: 0.66rem 0.84rem 0.66rem 0.7rem;
+            }
+
+            .calc-launcher__label {
+                font-size: 0.88rem;
+            }
+
+            .calc-drawer {
+                width: 100vw;
+            }
+
+            .calc-drawer__header {
+                padding-top: max(1rem, env(safe-area-inset-top));
+            }
+
+            .calc-drawer__body {
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            }
+
+            .calc-line-demo__row {
+                grid-template-columns: 1fr;
+                gap: 0.55rem;
+            }
+
+            .calc-line-demo__frame {
+                min-height: 10.8rem;
+            }
+        }
+
+
+
+        .d-none {
+            display: none;
+        }
+
+
+
+        h2 {
+            font-size: calc(0.2rem + 1.2vw);
+        }
+
+
+        @media (min-width: 576px) {
+            .col-sm-5 {
+                flex: 0 0 auto;
+                width: 100.66666667%;
+            }
+        }
+
+        #wr {
+            background-color: white;
+            border-radius: 20px;
+        }
+
+        .col-sm-7,
+        .col-sm-8 {
+            width: 100%
+        }
+
+        #section2 .col-sm-4 .mb15 {
+            color: black
+        }
+
+        .calc-line-demo__layout {
+            grid-template-columns: unset !important;
+        }
+
+        .calc-launcher {
+            z-index: 9999 !important;
+        }
+
+        .calc-utility {
+            z-index: 99999 !important;
+
+        }
+
+        h2.mb15.mt0 {
+            text-align: left;
+            font-size: 20px;
+        }
+    </style>
+
